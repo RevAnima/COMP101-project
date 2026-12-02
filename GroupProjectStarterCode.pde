@@ -33,13 +33,17 @@ String eventTxt = event[0];//holds the current event text for usage
 String[] locations = {"Dorm Room"/*0*/,"Home"/*1*/,"lecture hall"/*2*/,"Libaray"/*3*/,"Dining Hall"/*4*/,"Campus"/*5*/};
 String locationLabel = locations[0];//holds the current location text for usage
 
-String[] choiceA = {"go to class"/*0*/,"Talk to friends"/*1*/,"Get lunch"/*2*/,"eat alone"/*3*/,"event5choice1"/*4*/};                                                 
+String[] choiceA = {"go to class"/*0*/,"Talk to friends"/*1*/,"Get lunch"/*2*/,"eat alone"/*3*/,"event5choice1"/*4*/,"go to campus"/*commuter student only choice "5"*/};                                                 
 String[] choiceB = {"sleep in"/*0*/,"Take notes"/*1*/,"do homework"/*2*/,"eat with friends"/*3*/,"event5choice2"/*4*/};
-String[] choiceC = {"skip class"/*0*/,"Watch Tiktok"/*1*/,"watch Tiktoks"/*2*/,"event4choice3"/*3*/,"event5choice3"/*4*/};
+String[] choiceC = {"skip class"/*0*/,"Watch Tiktok"/*1*/,"watch Tiktoks"/*2*/,"event4choice3"/*3*/,"event5choice3"/*4*/,};
 
+//student type
+String[] studentType = {"commuter", "Resident"};
 
 //booleans
 boolean startScreen = true;
+boolean stu_commuter;
+
 
 //buttons
 Button choiceBtn1;
@@ -48,12 +52,15 @@ Button choiceBtn3;
 Button commuter;
 Button onCampus;
 
+//games
 
+void settings()
+{
+  fullScreen(); //sets the game screen width and height to take up the full screen of whatever device it is being used on
+}
 
 void setup()
 {
-  
-  fullScreen(); //sets the game screen width and height to take up the full screen of whatever device it is being used on
   frameRate(30);//sets frameRate to 30 so that animation changes are more visible
   
   //creating the buttons for start screen
@@ -70,14 +77,7 @@ void draw()
   }
   else{
     background(180);
-    player();
-    drawEnergyBar();
-    drawHappinessBar();
-    drawStressBar();
-    drawTime();
-    drawEventTxtBox();
-    location();
-    drawBtns();
+    playerScrn();
   }
 }
 
@@ -86,33 +86,20 @@ void mousePressed()
     //checks if either commuter or on Campus was pick and removes the start screen
     if(startScreen)
     {
-      if(commuter.isMouseOver() || onCampus.isMouseOver())
+      if(commuter.isMouseOver())
       {
          startScreen = false;
+         stu_commuter = true;
+      }
+      else if(onCampus.isMouseOver())
+      {
+        startScreen = false;
+        stu_commuter = false;
       }
     return;//ensures that actions taken on the start don't overlap with the game screen 
     } 
     
-    if(eventTxt.equals(event[0]))
-    {
-      questionCnt++;
-      println(questionCnt);
-      event1();  
-    }
-    else if(eventTxt.equals(event[1]))
-    {
-      questionCnt++;
-       event2();  
-    }
-    else if(eventTxt.equals(event[2]))
-    {
-      questionCnt++;
-       event3();  
-    }else if(eventTxt.equals(event[3]))
-    {
-      questionCnt++;
-       event4();  
-    }
+     eventSetA();
     
     
 }
@@ -131,6 +118,19 @@ void startScrn() //creates the start screen along with buttons deciding whether 
   text("Choose your lifestyle", width/2, height/2);
   commuter.display();
   onCampus.display();
+}
+
+void playerScrn()
+{
+    player();
+    drawEnergyBar();
+    drawHappinessBar();
+    drawStressBar();
+    drawTime();
+    drawEventTxtBox();
+    location();
+    drawBtns();
+    studentType();
 }
 
 //location text box, this tells the players where they are at currently
@@ -250,6 +250,28 @@ void hapinessIncrease()
   
 }
 
+void studentType()
+{
+  int s = 0;
+  if(stu_commuter)
+  {
+   s = 0;
+  }
+  else if(stu_commuter == false)
+  {
+  s = 1;
+  }
+  rectMode(CENTER);
+  fill(255);
+  rect(1*width/4,2*height/6,200,50, 8);
+  textAlign(CENTER, CENTER);
+  fill(0);
+  textSize(28);
+  text(studentType[s],1*width/4,2*height/6);
+  
+ 
+}
+
 void weekIncease()
 {
   if(questionCnt>=3)
@@ -260,7 +282,39 @@ void weekIncease()
   
 }
 
-//WORK ON THIS event1 IS ALREADY DONE WORK ON THE OTHER EVENTS
+
+
+
+
+
+
+
+
+//------ EVENTS -----
+void eventSetA()
+{
+    if(eventTxt.equals(event[0]))
+    {
+      questionCnt++;
+      println(questionCnt);
+      event1();  
+    }
+    else if(eventTxt.equals(event[1]))
+    {
+      questionCnt++;
+       event2();  
+    }
+    else if(eventTxt.equals(event[2]))
+    {
+      questionCnt++;
+       event3();  
+    }else if(eventTxt.equals(event[3]))
+    {
+      questionCnt++;
+       event4();  
+    }
+}
+
 void event1()//Dorm
 {
   //go to class
@@ -400,5 +454,14 @@ void event5()//work or dorm night
            i = 5;
           eventTxt = event[1];
           locationLabel = locations[2];
-      }
+          }
+}
+
+
+//----- MINI GAMES ----
+
+
+void comuteGame()
+{
+  
 }
