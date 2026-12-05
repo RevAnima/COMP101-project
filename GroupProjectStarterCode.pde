@@ -19,7 +19,7 @@
 float energy = 300;
 float stress = 20;
 float happiness = 300;
-int i = 0; //indexing number for array access
+int i = 0; //indexing number for array access of choice btns
 int curWeek = 1; //Current Week
 int questionCnt = 1; //number questions answered for week change
 
@@ -34,8 +34,8 @@ String[] locations = {"Dorm Room"/*0*/,"Home"/*1*/,"lecture hall"/*2*/,"Libaray"
 String locationLabel = locations[0];//holds the current location text for usage
 
 String[] choiceA = {"go to class"/*0*/,"Talk to friends"/*1*/,"Get lunch"/*2*/,"eat alone"/*3*/,"event5choice1"/*4*/,"go to campus"/*commuter student only choice "5"*/};                                                 
-String[] choiceB = {"sleep in"/*0*/,"Take notes"/*1*/,"do homework"/*2*/,"eat with friends"/*3*/,"event5choice2"/*4*/};
-String[] choiceC = {"skip class"/*0*/,"Watch Tiktok"/*1*/,"watch Tiktoks"/*2*/,"event4choice3"/*3*/,"event5choice3"/*4*/,};
+String[] choiceB = {"sleep in"/*0*/,"Take notes"/*1*/,"do homework"/*2*/,"eat with friends"/*3*/,"event5choice2"/*4*/,"sleep in"};
+String[] choiceC = {"skip class"/*0*/,"Watch Tiktok"/*1*/,"watch Tiktoks"/*2*/,"event4choice3"/*3*/,"event5choice3"/*4*/,"skip first class"};
 
 //student type
 String[] studentType = {"commuter", "Resident"};
@@ -99,7 +99,14 @@ void mousePressed()
     return;//ensures that actions taken on the start don't overlap with the game screen 
     } 
     
-     eventSetA();
+    if(stu_commuter == false)
+     {
+       eventSetA();
+     }
+     else if(stu_commuter == true)
+     {
+       eventSetB();
+     }
     
     
 }
@@ -122,6 +129,7 @@ void startScrn() //creates the start screen along with buttons deciding whether 
 
 void playerScrn()
 {
+    studentType();
     player();
     drawEnergyBar();
     drawHappinessBar();
@@ -130,7 +138,7 @@ void playerScrn()
     drawEventTxtBox();
     location();
     drawBtns();
-    studentType();
+   
 }
 
 //location text box, this tells the players where they are at currently
@@ -232,7 +240,7 @@ void drawGrades() // code for the grade value of students
 //draws the curreny amount of money a student has
 void drawMoney()
 {
-
+  println("hello");
 }
 
 void energyIncrease()//function for choices made that'll incresae energy
@@ -256,10 +264,13 @@ void studentType()
   if(stu_commuter)
   {
    s = 0;
+   locationLabel = locations[1];
+   i=5;
   }
   else if(stu_commuter == false)
   {
   s = 1;
+  locationLabel = locations[0];
   }
   rectMode(CENTER);
   fill(255);
@@ -284,12 +295,6 @@ void weekIncease()
 
 
 
-
-
-
-
-
-
 //------ EVENTS -----
 void eventSetA()
 {
@@ -298,6 +303,30 @@ void eventSetA()
       questionCnt++;
       println(questionCnt);
       event1();  
+    }
+    else if(eventTxt.equals(event[1]))
+    {
+      questionCnt++;
+       event2();  
+    }
+    else if(eventTxt.equals(event[2]))
+    {
+      questionCnt++;
+       event3();  
+    }else if(eventTxt.equals(event[3]))
+    {
+      questionCnt++;
+       event4();  
+    }
+}
+
+void eventSetB()
+{
+     if(eventTxt.equals(event[0]))
+    {
+      questionCnt++;
+      println(questionCnt);
+      event1B();  
     }
     else if(eventTxt.equals(event[1]))
     {
@@ -342,6 +371,35 @@ void event1()//Dorm
           locationLabel = locations[5];
       }
 }
+
+void event1B() //home
+{
+     //go to class
+  if(choiceBtn1.isMouseOver())//if choice 1 is picked, event 1 and choices changes to new event and choices
+      {
+          println("Button clicked");
+           i = 1;
+          eventTxt = event[1];
+          locationLabel = locations[2];
+      }
+      //sleep in
+        else if(choiceBtn2.isMouseOver())//if choice 2 is picked, event 1 and choices changes to new event and choices
+      {
+          println("Button clicked");
+           i = 2;
+          eventTxt = event[2];
+          locationLabel = locations[5];
+      }
+      //skip class
+        else if(choiceBtn3.isMouseOver())//if choice 3 is picked, event 1 and choices changes to new event and choices
+      {
+          println("Button clicked");
+           i = 2;
+          eventTxt = event[2];
+          locationLabel = locations[5];
+      }
+}
+
 
 //event 2 choice effects
 void event2()//lecture or class
@@ -459,8 +517,6 @@ void event5()//work or dorm night
 
 
 //----- MINI GAMES ----
-
-
 void comuteGame()
 {
   
