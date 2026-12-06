@@ -17,15 +17,17 @@
 
 //Global start variables
 float energy = 300;
-float stress = 20;
-float happiness = 300;
-int i = 0; //indexing number for array access of choice btns
+float grade = 200;
+float social = 300;
+int i = 0; //indexing number for array access
 int curWeek = 1; //Current Week
-int questionCnt = 1; //number questions answered for week change
+int eventCnt = 1; //number questions answered for week change
+int s = 0; //student designation
 
 //Event Text
-String[] event = {"Good morning! Class starts at 10AM. Pick one!"/*event1*/,"at lecture what do you do now?"/*event2*/, 
-                  "Class is over and you haven't eaten what now?"/*event3*/,"event4"/*3*/, "event5"};
+String[] event = {"Good morning! Class starts at 10AM. Pick one!"/*event0*/,"at lecture what do you do now?"/*event1*/, 
+                  "1st Class is over and you haven't eaten what now?"/*event2*/,"What do you want to eat"/*3*/, "Classes are done what now"/*event 4*/, "back in your dorm room what now"/*5*/,
+                  /* commuter events*/"on campus pick what you want to do"/*6*/,"back at home, now what" /*7*/, };
 String eventTxt = event[0];//holds the current event text for usage
 
 
@@ -33,17 +35,20 @@ String eventTxt = event[0];//holds the current event text for usage
 String[] locations = {"Dorm Room"/*0*/,"Home"/*1*/,"lecture hall"/*2*/,"Libaray"/*3*/,"Dining Hall"/*4*/,"Campus"/*5*/};
 String locationLabel = locations[0];//holds the current location text for usage
 
-String[] choiceA = {"go to class"/*0*/,"Talk to friends"/*1*/,"Get lunch"/*2*/,"eat alone"/*3*/,"event5choice1"/*4*/,"go to campus"/*commuter student only choice "5"*/};                                                 
-String[] choiceB = {"sleep in"/*0*/,"Take notes"/*1*/,"do homework"/*2*/,"eat with friends"/*3*/,"event5choice2"/*4*/,"sleep in"};
-String[] choiceC = {"skip class"/*0*/,"Watch Tiktok"/*1*/,"watch Tiktoks"/*2*/,"event4choice3"/*3*/,"event5choice3"/*4*/,"skip first class"};
+String[] choiceA = {"go to class"/*0*/,"Talk to friends"/*1*/,"Get lunch"/*2*/,"Helathy food"/*3*/,"Go back to dorm"/*4*/, 
+                    /*commuter student choice*/ "go to campus"/*"5"*/,"stay up late with firends"/*6: resident*/,"attend club"/*7*/,"do something fun"/*8*/, "skip class"/*9*/};                                                 
+String[] choiceB = {"sleep in"/*0*/,"Take notes"/*1*/,"do homework"/*2*/,"Fast food"/*3*/,"attend club"/*4*/,
+                  /*commuter student choice*/ "sleep in"/*5*/, "go to sleep"/*6: resident*/,"go home"/*7*/,"study late"/*8*/,"go to class"/*9*/};
+String[] choiceC = {"skip class"/*0*/,"Watch Tiktok"/*1*/,"hangout with friends"/*2*/,"Snack"/*3*/,"study in library"/*4*/, 
+                   /*commuter student choice*/"skip first class","study into the night"/*6: resident*/,"study on campus"/*7*/,"go to sleep"/*8*/,"hang out with friends"/*9*/};
 
-//student type
+//student type  
 String[] studentType = {"commuter", "Resident"};
 
 //booleans
 boolean startScreen = true;
 boolean stu_commuter;
-
+boolean game = false;
 
 //buttons
 Button choiceBtn1;
@@ -51,6 +56,10 @@ Button choiceBtn2;
 Button choiceBtn3;
 Button commuter;
 Button onCampus;
+
+//minigames
+Maze campusWalk;
+
 
 //games
 
@@ -64,8 +73,10 @@ void setup()
   frameRate(30);//sets frameRate to 30 so that animation changes are more visible
   
   //creating the buttons for start screen
-  commuter =  new Button(width/4,4*height/6,200,50,"Comuter");
+  commuter =  new Button(width/4,4*height/6,200,50,"Commuter");
   onCampus =  new Button(3*width/4,4*height/6,200,50,"On Campus");
+  campusWalk = new Maze(width/2, height/2);
+ 
 }
 void draw()
 {
@@ -78,6 +89,8 @@ void draw()
   else{
     background(180);
     playerScrn();
+    campusWalk.display(); 
+    text(eventCnt, 400,400);
   }
 }
 
@@ -86,35 +99,32 @@ void mousePressed()
     //checks if either commuter or on Campus was pick and removes the start screen
     if(startScreen)
     {
-      if(commuter.isMouseOver())
-      {
-         startScreen = false;
-         stu_commuter = true;
-      }
-      else if(onCampus.isMouseOver())
-      {
-        startScreen = false;
-        stu_commuter = false;
-      }
+      studentType();
     return;//ensures that actions taken on the start don't overlap with the game screen 
     } 
     
-    if(stu_commuter == false)
-     {
-       eventSetA();
-     }
-     else if(stu_commuter == true)
-     {
-       eventSetB();
-     }
-    
+    if(stu_commuter == false)    
+     {eventSetA();
+   }
+    if(stu_commuter == true)
+    {eventSetB();
+  }
+  println("event: " + eventCnt);
     
 }
 
+void keyPressed()
+{
+ campusWalk.keyPressed();
+}
+
+
+
+
+//----- MAIN FUNCTIONS ------
 
 void startScrn() //creates the start screen along with buttons deciding whether the player is a commuter or resident on campus
-{
-  
+{ 
   rectMode(CENTER);
   fill(255); //background color for start screen
   rect(width/2,height/2,width,height);
@@ -129,17 +139,18 @@ void startScrn() //creates the start screen along with buttons deciding whether 
 
 void playerScrn()
 {
-    studentType();
+    
     player();
     drawEnergyBar();
     drawHappinessBar();
-    drawStressBar();
+    drawGradeBar();
     drawTime();
     drawEventTxtBox();
     location();
     drawBtns();
-   
+    studentClass();
 }
+
 
 //location text box, this tells the players where they are at currently
 void location()
@@ -155,7 +166,7 @@ void location()
 
 void drawTime()
 {
-  weekIncease();
+  //weekIncease();
   rectMode(CENTER);
   fill(255);
   rect(9*width/10,1*height/10,200,50,15);
@@ -174,7 +185,7 @@ void drawEnergyBar() //draws the Energy Resource bar, and has it decrease by a s
   rect(25,25,energy,50,50);
     if(energy >= 0)
   {
-    energy -= 0.04;
+    energy -= 0.05;
   }
 }
 
@@ -184,16 +195,20 @@ void drawHappinessBar() //draws the Happiness Resource bar
   fill(255);
   rect(25,80,400,50,50);
   fill(0,255,0);
-  rect(25,80,happiness,50,50);
+  rect(25,80,social,50,50);
+     if(social >= 0)
+  {
+    social -= 0.05;
+  }
 }
 
-void drawStressBar() //draws the Stress Resource bar
+void drawGradeBar() //draws the Stress Resource bar
 {
   rectMode(CORNER);
   fill(255);
   rect(25,135,400,50,50);
   fill(255,0,0);
-  rect(25,135,stress,50,50);
+  rect(25,135,grade,50,50);
 }
 
 void player() //Player png
@@ -207,6 +222,8 @@ void player() //Player png
   text("player", 1*width/4, height/2);
 }
 
+
+//----- EVENT AND BUTTON FUCTIONS --------
 void drawEventTxtBox() // Main event text box
 {
   rectMode(CENTER);
@@ -232,46 +249,57 @@ void drawBtns()
   choiceBtn3.display();
 }
 
-void drawGrades() // code for the grade value of students
-{
+//------ RESROUCE VALUE -------
 
+void gradeIncrease() // code for the grade value of students
+{
+  grade += 15;
 }
 
-//draws the curreny amount of money a student has
-void drawMoney()
+void gradeDecrease() // code for the grade value of students
 {
-  println("hello");
+  grade -= 15;
 }
 
 void energyIncrease()//function for choices made that'll incresae energy
 {
-
+  energy += 15;
 }
 
 void energyDecrease()
 {
-
+  energy -= 15;
 }
 
 void hapinessIncrease()
 {
-  
+  social -= 15;
 }
+
+
+// ---- STUDENT CLASSIFICATION ------
 
 void studentType()
 {
-  int s = 0;
-  if(stu_commuter)
-  {
-   s = 0;
-   locationLabel = locations[1];
-   i=5;
-  }
-  else if(stu_commuter == false)
-  {
-  s = 1;
-  locationLabel = locations[0];
-  }
+       if(commuter.isMouseOver())
+      {
+         startScreen = false;
+         stu_commuter = true;
+         s = 0;
+         locationLabel = locations[1];
+          i=5;
+      }
+      else if(onCampus.isMouseOver())
+      {
+        startScreen = false;
+        stu_commuter = false;
+        locationLabel = locations[0];
+        s = 1;
+      }
+}
+
+void studentClass()
+{
   rectMode(CENTER);
   fill(255);
   rect(1*width/4,2*height/6,200,50, 8);
@@ -279,80 +307,108 @@ void studentType()
   fill(0);
   textSize(28);
   text(studentType[s],1*width/4,2*height/6);
-  
- 
+
 }
 
-void weekIncease()
-{
-  if(questionCnt>=3)
-  {
-    curWeek++;
-    questionCnt  = 1;
-  }
-  
-}
+
 
 
 
 //------ EVENTS -----
+
 void eventSetA()
 {
     if(eventTxt.equals(event[0]))
     {
-      questionCnt++;
-      println(questionCnt);
+      eventCnt++;
+      println(eventCnt);
       event1();  
     }
     else if(eventTxt.equals(event[1]))
     {
-      questionCnt++;
+      eventCnt++;
        event2();  
     }
     else if(eventTxt.equals(event[2]))
     {
-      questionCnt++;
+      eventCnt++;
        event3();  
-    }else if(eventTxt.equals(event[3]))
+    }
+    else if(eventTxt.equals(event[3]))
     {
-      questionCnt++;
+      eventCnt++;
        event4();  
     }
+    else if(eventTxt.equals(event[4]))
+    {
+      eventCnt++;
+       event5();  
+       println(event[6]);
+    }
+     else if(eventTxt.equals(event[5]))
+    {
+       eventCnt = 1;
+       event6();
+       curWeek++;
+       
+    }
+
 }
 
 void eventSetB()
 {
      if(eventTxt.equals(event[0]))
     {
-      questionCnt++;
-      println(questionCnt);
+      eventCnt++;
+      println(eventCnt);
       event1B();  
+    }
+    else if(eventTxt.equals(event[6]))
+    {
+      eventCnt++;
+       event2B();  
     }
     else if(eventTxt.equals(event[1]))
     {
-      questionCnt++;
+      eventCnt++;
        event2();  
     }
     else if(eventTxt.equals(event[2]))
     {
-      questionCnt++;
-       event3();  
-    }else if(eventTxt.equals(event[3]))
+      eventCnt++;
+       event3B();  
+    }
+    else if(eventTxt.equals(event[3]))
     {
-      questionCnt++;
-       event4();  
+      println("ME1");
+      eventCnt++;
+       event4B();  
+    }
+    else if(eventTxt.equals(event[4]))
+    {
+       eventCnt++;
+       event5B();  
+       println(event[6]);
+    }
+     else if(eventTxt.equals(event[7]))
+    {
+       eventCnt = 1;
+       event6B();  
+       curWeek++;
     }
 }
-
-void event1()//Dorm
+void event1()//Dorm morning
 {
   //go to class
-  if(choiceBtn1.isMouseOver())//if choice 1 is picked, event 1 and choices changes to new event and choices
+  if(choiceBtn1.isMouseOver() && !campusWalk.isOpen()) //if choice 1 is picked, event 1 and choices changes to new event and choices
       {
           println("Button clicked");
-           i = 1;
+          i = 1;
           eventTxt = event[1];
           locationLabel = locations[2];
+          campusWalk.open();
+          energyDecrease();
+          grade += 15;
       }
       //sleep in
         else if(choiceBtn2.isMouseOver())//if choice 2 is picked, event 1 and choices changes to new event and choices
@@ -361,6 +417,8 @@ void event1()//Dorm
            i = 2;
           eventTxt = event[2];
           locationLabel = locations[5];
+          energyIncrease();
+          grade -= 5;
       }
       //skip class
         else if(choiceBtn3.isMouseOver())//if choice 3 is picked, event 1 and choices changes to new event and choices
@@ -369,40 +427,13 @@ void event1()//Dorm
            i = 2;
           eventTxt = event[2];
           locationLabel = locations[5];
+          energyDecrease();
+          grade -= 5;
       }
 }
-
-void event1B() //home
-{
-     //go to class
-  if(choiceBtn1.isMouseOver())//if choice 1 is picked, event 1 and choices changes to new event and choices
-      {
-          println("Button clicked");
-           i = 1;
-          eventTxt = event[1];
-          locationLabel = locations[2];
-      }
-      //sleep in
-        else if(choiceBtn2.isMouseOver())//if choice 2 is picked, event 1 and choices changes to new event and choices
-      {
-          println("Button clicked");
-           i = 2;
-          eventTxt = event[2];
-          locationLabel = locations[5];
-      }
-      //skip class
-        else if(choiceBtn3.isMouseOver())//if choice 3 is picked, event 1 and choices changes to new event and choices
-      {
-          println("Button clicked");
-           i = 2;
-          eventTxt = event[2];
-          locationLabel = locations[5];
-      }
-}
-
 
 //event 2 choice effects
-void event2()//lecture or class
+void event2()//lecture/class
 {
   //talk to friends
   if(choiceBtn1.isMouseOver())//if choice 1 is picked, event 1 and choices changes to new event and choices
@@ -411,113 +442,343 @@ void event2()//lecture or class
            i = 2;
           eventTxt = event[2];
           locationLabel = locations[5];
+          grade -= 5;
+          social += 15;
+          
       }
       //take notes
-        else if(choiceBtn2.isMouseOver())//if choice 1 is picked, event 1 and choices changes to new event and choices
+        else if(choiceBtn2.isMouseOver())//if choice 2 is picked, event 1 and choices changes to new event and choices
       {
           println("Button clicked");
            i = 2;
           eventTxt = event[2];
           locationLabel = locations[5];
+          grade += 35;
       }
       //watch tiktoks
-        else if(choiceBtn3.isMouseOver())//if choice 1 is picked, event 1 and choices changes to new event and choices
+        else if(choiceBtn3.isMouseOver())//if choice 3 is picked, event 1 and choices changes to new event and choices
       {
           println("Button clicked");
            i = 2;
           eventTxt = event[2];
           locationLabel = locations[5];
+          grade -= 10;
+          
       }
 }
 
 //event 3 choice effects
 void event3()//campus
 {
-  if(choiceBtn1.isMouseOver())//if choice 1 is picked, event 1 and choices changes to new event and choices
+  if(choiceBtn1.isMouseOver() && !campusWalk.isOpen())//if choice 1 is picked, event 1 and choices changes to new event and choices
       {
         //lunch btn
           println("Button clicked");
            i = 3;
           eventTxt = event[3];
           locationLabel = locations[4];
+          campusWalk.open();
+          energy -= 10;
       }
       //do homework
-        else if(choiceBtn2.isMouseOver())//if choice 1 is picked, event 1 and choices changes to new event and choices
+        else if(choiceBtn2.isMouseOver())//if choice 2 for event 3 is picked, event 1 and choices changes to new event and choices
       {
           println("Button clicked");
-           i = 3;
-          eventTxt = event[1];
-          locationLabel = locations[2];
+           i = 4;
+          eventTxt = event[4];
+          locationLabel = locations[5];
+          energy -= 15;
+          social -= 10;
+          grade += 15;
       }
-      //watch tiktoks
-        else if(choiceBtn3.isMouseOver())//if choice 1 is picked, event 1 and choices changes to new event and choices
+      //hang out with frinds
+        else if(choiceBtn3.isMouseOver())//if choice 3 is picked, event 1 and choices changes to new event and choices
       {
           println("Button clicked");
-           i = 3;
-          eventTxt = event[1];
-          locationLabel = locations[2];
+           i = 4;
+          eventTxt = event[4];
+          locationLabel = locations[5];
+          energy -= 25;
+          social += 25;
       }
 }
 
 //event 4 choice effects
-void event4()//lunch
+void event4()//Lunch
 {
-  //eat alone
+  //healthy
   if(choiceBtn1.isMouseOver())//if choice 1 is picked, event 4 and choices changes to new event and choices
       {
           println("Button clicked");
            i = 4;
           eventTxt = event[4];
-          locationLabel = locations[3];
+          locationLabel = locations[5];
+          energy += 35;
       }
-      //eat with friends
-        else if(choiceBtn2.isMouseOver())//if choice 1 is picked, event 4 and choices changes to new event and choices
+      //fast
+        else if(choiceBtn2.isMouseOver())//if choice 2 is picked, event 4 and choices changes to new event and choices
       {
           println("Button clicked");
            i = 4;
           eventTxt = event[4];
-          locationLabel = locations[3];
+          locationLabel = locations[5];
+          energy += 20;
       }
-      //undecided
-        else if(choiceBtn3.isMouseOver())//if choice 1 is picked, event 4 and choices changes to new event and choices
+      //snack
+        else if(choiceBtn3.isMouseOver())//if choice 3 is picked, event 4 and choices changes to new event and choices
       {
           println("Button clicked");
            i = 4;
           eventTxt = event[4];
-          locationLabel = locations[3];
+          locationLabel = locations[5];
+          gradeIncrease();
+          energy += 15;
       }
 }
 
 
 //event 5 choice effects
-void event5()//work or dorm night
+void event5()//after classes
 {
-  if(choiceBtn1.isMouseOver())//if choice 1 is picked, event 5 and choices changes to new event and choices
+  if(choiceBtn1.isMouseOver()) //go to dorm
       {
           println("Button clicked");
-           i = 5;
-          eventTxt = event[1];
-          locationLabel = locations[2];
+          i = 6;
+          eventTxt = event[5];
+          locationLabel = locations[0];
+          energyDecrease();
       }
-        else if(choiceBtn2.isMouseOver())//if choice 1 is picked, event 5 and choices changes to new event and choices
+        else if(choiceBtn2.isMouseOver()) //attend club
       {
           println("Button clicked");
-           i = 5;
-          eventTxt = event[1];
-          locationLabel = locations[2];
+          i = 6;
+          eventTxt = event[5];
+          locationLabel = locations[0];
+          social += 25;
+          energyDecrease();
       }
-        else if(choiceBtn3.isMouseOver())//if choice 1 is picked, event 5 and choices changes to new event and choices
+        else if(choiceBtn3.isMouseOver()) //study in library
       {
           println("Button clicked");
-           i = 5;
+          i = 6;
+          eventTxt = event[5];
+          locationLabel = locations[0];
+          grade += 15;
+          energyDecrease();
+      }
+}
+
+void event6()//dorm night
+{
+  if(choiceBtn1.isMouseOver()) //stay up with friends
+      {
+          println("Button clicked"); 
+          i = 0;
+          eventTxt = event[0];
+          locationLabel = locations[0];
+          energy += 35;
+          social += 15;
+      }
+        else if(choiceBtn2.isMouseOver()) // Go to sleep
+      {
+          println("Button clicked");
+           i = 0;
+          eventTxt = event[0];
+          locationLabel = locations[0];
+          energy += 55;
+      }
+        else if(choiceBtn3.isMouseOver()) //study into the night
+      {
+          println("Button clicked");
+           i = 0;
           eventTxt = event[1];
-          locationLabel = locations[2];
+          locationLabel = locations[0];
+          energy += 35;
+          grade += 15;
           }
 }
 
+void event1B() //home
+{
+     //go to class
+  if(choiceBtn1.isMouseOver())//if choice 1 is picked, event 1 and choices changes to new event and choices
+      {
+          println("Button clicked");
+          i = 9;
+          eventTxt = event[6];
+          locationLabel = locations[5];
+          energy -= 15;
+      }
+      //sleep in
+        else if(choiceBtn2.isMouseOver())//if choice 2 is picked, event 1 and choices changes to new event and choices
+      {
+          println("Button clicked");
+           i = 9;
+          eventTxt = event[6];
+          locationLabel = locations[5];
+          energy += 25;
+      }
+      //skip class
+        else if(choiceBtn3.isMouseOver())//if choice 3 is picked, event 1 and choices changes to new event and choices
+      {
+          println("Button clicked");
+           i = 9;
+          eventTxt = event[6];
+          locationLabel = locations[5];
+          energy -= 15;
+      }
+}
+
+void event2B() //getting to campus
+{
+     //skip class
+  if(choiceBtn1.isMouseOver())//if choice 1 is picked, event 1 and choices changes to new event and choices
+      {   //skip class
+          println("Button clicked");
+          i = 1;
+          eventTxt = event[1];
+          locationLabel = locations[2];
+          energyDecrease();
+      }
+      //go class
+        else if(choiceBtn2.isMouseOver() && !campusWalk.isOpen())//if choice 2 is picked, event 1 and choices changes to new event and choices
+      {
+          println("Button clicked");
+           i = 1;
+          eventTxt = event[1];
+          locationLabel = locations[2];
+          energyDecrease();
+          grade += 15;
+          campusWalk.open();
+      }
+      //hang out with friends
+        else if(choiceBtn3.isMouseOver())//if choice 3 is picked, event 1 and choices changes to new event and choices
+      {
+          println("Button clicked");
+           i = 1;
+          eventTxt = event[1];
+          locationLabel = locations[2];
+          energyDecrease();
+          grade -= 5;
+      }
+}
+
+void event3B()//campus
+{
+  if(choiceBtn1.isMouseOver() && !campusWalk.isOpen())//if choice 1 is picked, event 1 and choices changes to new event and choices
+      {
+        //lunch btn
+          println("Button clicked");
+           i = 3;
+          eventTxt = event[3];
+          locationLabel = locations[4];
+          campusWalk.open();
+          energy += 35;
+      }
+      //do homework
+        else if(choiceBtn2.isMouseOver())//if choice 2 for event 3 is picked, event 1 and choices changes to new event and choices
+      {
+          println("Button clicked");
+           i = 7;
+          eventTxt = event[4];
+          locationLabel = locations[5];
+          energy += 35;
+          social -= 25;
+          grade += 15;
+      }
+      //hang out with frinds
+        else if(choiceBtn3.isMouseOver())//if choice 3 is picked, event 1 and choices changes to new event and choices
+      {
+          println("Button clicked");
+           i = 7;
+          eventTxt = event[4];
+          locationLabel = locations[5];
+          energy -= 35;
+          social += 25;
+      }
+}
+
+void event4B()//lunch
+{
+  //eat healthy
+  if(choiceBtn1.isMouseOver())//if choice 1 is picked, event 4 and choices changes to new event and choices
+      {
+          println("Button clicked");
+           i = 7;
+          eventTxt = event[4];
+          locationLabel = locations[5];
+      }
+      //eat fast
+        else if(choiceBtn2.isMouseOver())//if choice 2 is picked, event 4 and choices changes to new event and choices
+      {
+          println("Button clicked");
+           i = 7;
+          eventTxt = event[4];
+          locationLabel = locations[5];
+      }
+      //eat snack
+        else if(choiceBtn3.isMouseOver())//if choice 3 is picked, event 4 and choices changes to new event and choices
+      {
+          println("Button clicked");
+           i = 7;
+          eventTxt = event[4];
+          locationLabel = locations[5];
+      }
+}
+
+void event5B()//after classes
+{
+  if(choiceBtn1.isMouseOver()) //attend club
+      {
+          println("Button clicked");
+           i = 8;
+          eventTxt = event[7];
+          locationLabel = locations[1];
+          energyDecrease();
+          social += 15;
+      }
+        else if(choiceBtn2.isMouseOver())//go home
+      {
+          println("Button clicked");
+           i = 8;
+          eventTxt = event[7];
+          locationLabel = locations[1];
+      }
+        else if(choiceBtn3.isMouseOver())//study on campus
+      {
+          println("Button clicked");
+           i = 8;
+          eventTxt = event[7];
+          locationLabel = locations[1];
+          energyDecrease();
+          social -= 10;
+          gradeIncrease();
+      }
+}
+
+void event6B()//home night
+{
+  if(choiceBtn1.isMouseOver())
+      {
+          println("Button clicked");
+          i = 5;
+          eventTxt = event[0];
+          locationLabel = locations[1];
+      }
+        else if(choiceBtn2.isMouseOver())
+      {
+          println("Button clicked");
+           i = 5;
+          eventTxt = event[0];
+          locationLabel = locations[1];
+      }
+        else if(choiceBtn3.isMouseOver())
+      {
+          println("Button clicked");
+           i = 5;
+          eventTxt = event[0];
+          locationLabel = locations[1];
+      }
+}
 
 //----- MINI GAMES ----
-void comuteGame()
-{
-  
-}
