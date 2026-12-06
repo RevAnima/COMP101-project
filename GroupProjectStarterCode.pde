@@ -60,6 +60,16 @@ Button onCampus;
 //minigames
 Maze campusWalk;
 
+boolean inGame       = false;
+boolean miniGameWin  = false;
+boolean miniGameLoss = false;
+
+float carX, carY;
+boolean movingUp, movingDown, movingLeft, movingRight;
+int obstacleCount = 5;
+Obstacle[] obstacles = new Obstacle[5];
+
+
 
 //games
 
@@ -86,6 +96,18 @@ void draw()
   {
     startScrn();
   }
+  else if(inGame)             
+  {
+    miniCarGame();
+  }
+  else if(miniGameWin)       
+  {
+    displayMiniGameWin();
+  }
+  else if(miniGameLoss)       
+  {
+    displayMiniGameLoss();
+  }
   else{
     background(180);
     playerScrn();
@@ -100,8 +122,22 @@ void mousePressed()
     if(startScreen)
     {
       studentType();
-    return;//ensures that actions taken on the start don't overlap with the game screen 
+      return;//ensures that actions taken on the start don't overlap with the game screen 
     } 
+    
+      if(miniGameWin)
+    {
+      miniGameWin = false;
+      return;
+    }
+    if(miniGameLoss)
+    {
+      miniGameLoss = false;
+      inGame = true;
+      resetCarGame();
+      return;
+    }
+    if(inGame) return;
     
     if(stu_commuter == false)    
      {eventSetA();
@@ -116,8 +152,13 @@ void mousePressed()
 void keyPressed()
 {
  campusWalk.keyPressed();
+ carMiniGameMovement();
 }
 
+void keyReleased()
+{
+  carMiniGameMovementRelease();
+}
 
 
 
@@ -287,7 +328,7 @@ void studentType()
          stu_commuter = true;
          s = 0;
          locationLabel = locations[1];
-          i=5;
+         i=5;
       }
       else if(onCampus.isMouseOver())
       {
@@ -547,6 +588,7 @@ void event5()//after classes
           eventTxt = event[5];
           locationLabel = locations[0];
           energyDecrease();
+          social -= 15;
       }
         else if(choiceBtn2.isMouseOver()) //attend club
       {
@@ -565,6 +607,7 @@ void event5()//after classes
           locationLabel = locations[0];
           grade += 15;
           energyDecrease();
+          social -= 10;
       }
 }
 
@@ -600,13 +643,15 @@ void event6()//dorm night
 
 void event1B() //home
 {
-     //go to class
+     //go to campus
   if(choiceBtn1.isMouseOver())//if choice 1 is picked, event 1 and choices changes to new event and choices
       {
           println("Button clicked");
           i = 9;
           eventTxt = event[6];
           locationLabel = locations[5];
+          inGame = true;        
+          resetCarGame();
           energy -= 15;
       }
       //sleep in
@@ -782,3 +827,110 @@ void event6B()//home night
 }
 
 //----- MINI GAMES ----
+
+
+// Commuter mimi Game 
+void miniCarGame() {
+  background(50, 150, 100);
+
+  if (movingUp)    carY -= 5;
+  if (movingDown)  carY += 5;
+  if (movingLeft)  carX -= 5;
+  if (movingRight) carX += 5;
+
+  carX = constrain(carX, 25, width - 25);
+  carY = constrain(carY, 50, height - 50);
+
+  fill(255, 0, 0);
+  rect(carX, carY, 50, 100);
+
+  for (Obstacle obs : obstacles) {
+    obs.move();
+    obs.display();
+    if (dist(carX, carY, obs.x, obs.y) < (25 + obs.size / 2)) {
+      miniGameLoss = true;
+      inGame       = false;
+    }
+  }
+
+  if (carY <= 60) {
+    miniGameWin = true;
+    inGame      = false;
+  }
+
+}
+
+void displayMiniGameWin() {
+  background(0, 150, 0);
+  fill(255);
+  textSize(60);
+  textAlign(CENTER, CENTER);
+  text("You made it to campus!", width / 2, height / 2 - 40);
+  textSize(24);
+  text("Click anywhere to continue", width / 2, height / 2 + 40);
+}
+
+void displayMiniGameLoss() {
+  background(0);
+  fill(255);
+  textSize(60);
+  textAlign(CENTER, CENTER);
+  text("You crashed!", width / 2, height / 2 - 40);
+  textSize(24);
+  text("Click anywhere to try the drive again", width / 2, height / 2 + 40);
+}
+
+void resetCarGame() {
+  carX = width / 2;
+  carY = height - 100;
+  movingUp = movingDown = movingLeft = movingRight = false;
+
+  for (int j = 0; j < obstacleCount; j++) {
+    float spawnX = carX + random(-120, 120);
+    spawnX = constrain(spawnX, 50, width - 50);
+    obstacles[j] = new Obstacle(spawnX, random(-height, 0), 50);
+  }
+}
+
+void carMiniGameMovement() {
+  if (!inGame) return;
+  if (keyCode == UP)    movingUp    = true;
+  if (keyCode == DOWN)  movingDown  = true;
+  if (keyCode == LEFT)  movingLeft  = true;
+  if (keyCode == RIGHT) movingRight = true;
+}
+
+void carMiniGameMovementRelease() {
+  if (keyCode == UP)    movingUp    = false;
+  if (keyCode == DOWN)  movingDown  = false;
+  if (keyCode == LEFT)  movingLeft  = false;
+  if (keyCode == RIGHT) movingRight = false;
+}
+
+class Obstacle {
+  float x, y, size;
+  float speed = 7;
+
+  Obstacle(float x, float y, float size) {
+    this.x = x;
+    this.y = y;
+    this.size = size;
+  }
+
+  void move() {
+    y += speed;
+    if (x < carX - 5)       x += 1.5;
+    else if (x > carX + 5)  x -= 1.5;
+
+    if (y > height + size) {
+      y = -size;
+      x = carX + random(-120, 120);
+      x = constrain(x, 50, width - 50);
+    }
+  }
+
+  void display() {
+    fill(0);
+    rect(x, y, size, size);
+  }
+}
