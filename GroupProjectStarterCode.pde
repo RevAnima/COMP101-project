@@ -20,9 +20,16 @@ float energy = 300;
 float grade = 200;
 float social = 300;
 int i = 0; //indexing number for array access
+int imageIndex = 0; //current image index
 int curWeek = 1; //Current Week
 int eventCnt = 1; //number questions answered for week change
 int s = 0; //student designation
+float resrouceDecrease = 0.05;
+
+//images
+String[] images = {"Dorm Image.png"/*0*/, "umbc_campus.png"/*1*/, "Lecture Hall image.png"/*2*/, "Dining hall image.png"/*3*/,"bedroom.jpg"/*4*/};
+PImage[] background = new PImage[images.length];
+
 
 //Event Text
 String[] event = {"Good morning! Class starts at 10AM. Pick one!"/*event0*/,"at lecture what do you do now?"/*event1*/, 
@@ -48,7 +55,8 @@ String[] studentType = {"commuter", "Resident"};
 //booleans
 boolean startScreen = true;
 boolean stu_commuter;
-boolean game = false;
+boolean gameOver = false;
+
 
 //buttons
 Button choiceBtn1;
@@ -82,6 +90,11 @@ void setup()
 {
   frameRate(30);//sets frameRate to 30 so that animation changes are more visible
   
+  //setting up background images
+   for (int i = 0; i < images.length; i++) {
+    background[i] = loadImage(images[i]);
+  }
+  
   //creating the buttons for start screen
   commuter =  new Button(width/4,4*height/6,200,50,"Commuter");
   onCampus =  new Button(3*width/4,4*height/6,200,50,"On Campus");
@@ -110,9 +123,12 @@ void draw()
   }
   else{
     background(180);
+    backgroundImage();
+    image(background[imageIndex], 0, 0, width, height);
     playerScrn();
     campusWalk.display(); 
-    text(eventCnt, 400,400);
+    //text(eventCnt, 400,400);
+    passSemester();
   }
 }
 
@@ -180,7 +196,6 @@ void startScrn() //creates the start screen along with buttons deciding whether 
 
 void playerScrn()
 {
-    
     player();
     drawEnergyBar();
     drawHappinessBar();
@@ -224,9 +239,21 @@ void drawEnergyBar() //draws the Energy Resource bar, and has it decrease by a s
   rect(25,25,400,50,50);
   fill(255,255,10);
   rect(25,25,energy,50,50);
-    if(energy >= 0)
+  fill(0);
+  textAlign(CENTER,CENTER);
+  text("energy", 225,45);
+  
+  if(energy > 400)
   {
-    energy -= 0.05;
+    energy = 350;
+  }
+   else if(energy > 0)
+  {
+    energy -= resrouceDecrease;
+  }
+  else if(energy < 0)
+  {
+    energy = 0;
   }
 }
 
@@ -237,9 +264,20 @@ void drawHappinessBar() //draws the Happiness Resource bar
   rect(25,80,400,50,50);
   fill(0,255,0);
   rect(25,80,social,50,50);
-     if(social >= 0)
+  fill(0);
+  textAlign(CENTER,CENTER);
+  text("social", 225,105);
+    if(social >= 0)
   {
-    social -= 0.05;
+    social -= resrouceDecrease;
+  }
+    else if(social > 400)
+  {
+    social = 400;
+  }
+  else if(social < 0)
+  {
+    social = 0;
   }
 }
 
@@ -250,6 +288,13 @@ void drawGradeBar() //draws the Stress Resource bar
   rect(25,135,400,50,50);
   fill(255,0,0);
   rect(25,135,grade,50,50);
+  fill(0);
+  textAlign(CENTER,CENTER);
+  text("grade", 225,155);
+  if(grade > 400)
+  {
+    social = 400;
+  }
 }
 
 void player() //Player png
@@ -352,8 +397,71 @@ void studentClass()
 }
 
 
+// ----- IMAGES -----
+
+void backgroundImage()
+{
+  if(locationLabel.equals(locations[0]))
+  {
+    imageIndex = 0;
+  }
+   else if(locationLabel.equals(locations[1]))
+  {
+    imageIndex = 4;
+  }
+   else if(locationLabel.equals(locations[2]))
+  {
+    imageIndex = 2;
+  }
+   else if(locationLabel.equals(locations[4]))
+  {
+    imageIndex = 3;
+  }
+   else if(locationLabel.equals(locations[5]))
+  {
+    imageIndex = 1;
+  }
+
+}
 
 
+//----- WIN/LOSE -----
+
+void passSemester()
+{
+  if(!(energy > 0) || !(social>0))
+  {
+    fill(0);
+    rect(width/2, height/2, width, height);
+    fill(255);
+    textAlign(CENTER,CENTER);
+    text("You're burnt out, click anywhere to restart the semester", width/2, height/2);      
+  }
+  else if(curWeek > 7)
+  {
+    resrouceDecrease = 0;
+    gameOver = true;
+    fill(0);
+    rect(width/2, height/2, width, height);
+    fill(255);
+    textAlign(CENTER,CENTER);
+    text("you passed your sesmester, here are you're stats", width/2, height/2); 
+    text("Engery level: " +int(energy), width/2, (height/2)-100); 
+    text("Social level: " + int(social), width/2,(height/2)-150);
+    text("Grade/gpa: " + grade/100, width/2, (height/2)-200); 
+    
+  }
+}
+
+void gameReset()
+{
+  if(gameOver == true)
+  {
+    gameOver = false;
+    startScreen = true;
+  }
+  
+}
 
 //------ EVENTS -----
 
@@ -727,7 +835,7 @@ void event3B()//campus
            i = 7;
           eventTxt = event[4];
           locationLabel = locations[5];
-          energy += 35;
+          energy -= 25;
           social -= 25;
           grade += 15;
       }
@@ -752,6 +860,7 @@ void event4B()//lunch
            i = 7;
           eventTxt = event[4];
           locationLabel = locations[5];
+          energy += 35;
       }
       //eat fast
         else if(choiceBtn2.isMouseOver())//if choice 2 is picked, event 4 and choices changes to new event and choices
@@ -760,6 +869,7 @@ void event4B()//lunch
            i = 7;
           eventTxt = event[4];
           locationLabel = locations[5];
+          energy += 20;
       }
       //eat snack
         else if(choiceBtn3.isMouseOver())//if choice 3 is picked, event 4 and choices changes to new event and choices
@@ -768,6 +878,7 @@ void event4B()//lunch
            i = 7;
           eventTxt = event[4];
           locationLabel = locations[5];
+          energy += 15;
       }
 }
 
@@ -780,7 +891,7 @@ void event5B()//after classes
           eventTxt = event[7];
           locationLabel = locations[1];
           energyDecrease();
-          social += 15;
+          social += 25;
       }
         else if(choiceBtn2.isMouseOver())//go home
       {
@@ -803,28 +914,35 @@ void event5B()//after classes
 
 void event6B()//home night
 {
-  if(choiceBtn1.isMouseOver())
+  if(choiceBtn1.isMouseOver()) // entertainment
       {
           println("Button clicked");
           i = 5;
           eventTxt = event[0];
           locationLabel = locations[1];
+          energy += 25;
       }
-        else if(choiceBtn2.isMouseOver())
+        else if(choiceBtn2.isMouseOver()) //go to sleep
       {
           println("Button clicked");
            i = 5;
           eventTxt = event[0];
           locationLabel = locations[1];
+          energy += 45;
       }
-        else if(choiceBtn3.isMouseOver())
+        else if(choiceBtn3.isMouseOver()) //study late into night
       {
           println("Button clicked");
            i = 5;
           eventTxt = event[0];
           locationLabel = locations[1];
+          energy += 25;
       }
 }
+
+
+
+
 
 //----- MINI GAMES ----
 
@@ -875,7 +993,7 @@ void displayMiniGameLoss() {
   fill(255);
   textSize(60);
   textAlign(CENTER, CENTER);
-  text("You crashed!", width / 2, height / 2 - 40);
+  text("You ran into traffic", width / 2, height / 2 - 40);
   textSize(24);
   text("Click anywhere to try the drive again", width / 2, height / 2 + 40);
 }
